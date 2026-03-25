@@ -3,28 +3,30 @@ from scipy.linalg import eigh
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
-# Стандартизация
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(spectra)
+def factor_lineal_analyze(X : np.ndarray):
+    # Стандартизация
+    sc = StandardScaler()
 
-# Корреляционная матрица
-R = np.corrcoef(X_scaled.T)
+    sc.fit(X)
+    sc.scale_ = np.std(X, axis=0, ddof=1)
+    X_scaled = sc.transform(X)
 
-# Собственные значения
-eigenvals, eigenvecs = eigh(R)
-eigenvals = eigenvals[::-1]
-eigenvecs = eigenvecs[:, ::-1]
+    # Корреляционная матрица
+    R = np.corrcoef(X_scaled.T)
 
-# Критерий Кайзера
-n_factors_linear = np.sum(eigenvals > 1)
-print(f"Собственные значения: {eigenvals[:10].round(3)}")
-print(f"Число факторов по Кайзеру: {n_factors_linear}")
+    eigenvals, eigenvecs = eigh(R)
+    eigenvals = eigenvals[::-1]
+    eigenvecs = eigenvecs[:, ::-1]
 
-# Извлечение факторов
-loadings_linear = eigenvecs[:, :n_factors_linear] * np.sqrt(eigenvals[:n_factors_linear])
 
-# Факторные значения
-R_inv = np.linalg.pinv(R)
-scores_linear = X_scaled @ R_inv @ loadings_linear
+    # Критерий Кайзера
+    n_factors_linear = np.sum(eigenvals > 1)
 
-print(f"Линейные факторные значения: {scores_linear.shape}")
+    # Извлечение факторов
+    loadings_linear = eigenvecs[:, :n_factors_linear] * np.sqrt(eigenvals[:n_factors_linear])
+
+    # Факторные значения
+    R_inv = np.linalg.pinv(R)
+    scores_linear = X_scaled @ R_inv @ loadings_linear
+
+    return scores_linear

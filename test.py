@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
 from scipy.linalg import eigh
 
-n_subjects = 300 # количество испытуемых
-n_freqs = 30 # количество частот (1-30 Гц)
+n_subjects = 3 # количество испытуемых
+n_freqs = 3 # количество частот (1-30 Гц)
 freqs = np.arange(1, n_freqs + 1)
 
 
@@ -13,21 +13,28 @@ true_alpha = np.random.randn(n_subjects) * 1.5 + 0.5
 true_theta = np.random.randn(n_subjects) * 1.2
 true_delta = np.random.randn(n_subjects) * 1.0
 
-spectra = np.zeros((n_subjects, n_freqs))
+spectra = np.array([
+    [6.6, 3.9, 4.7],
+    [7.0, 5.6, 1.3],
+    [5.4, 6.8, 5.1]
+])
 
-for i in range(n_subjects):
-    alpha_profile = np.exp(-(freqs - 10) ** 2 / (2 * 2 ** 2))
-    theta_profile = np.exp(-(freqs - 6) ** 2 / (2 * 1.5 ** 2))
-    delta_profile = np.exp(-(freqs - 2) ** 2 / (2 * 1 ** 2))
+# for i in range(n_subjects):
+#     alpha_profile = np.exp(-(freqs - 10) ** 2 / (2 * 2 ** 2))
+#     theta_profile = np.exp(-(freqs - 6) ** 2 / (2 * 1.5 ** 2))
+#     delta_profile = np.exp(-(freqs - 2) ** 2 / (2 * 1 ** 2))
+#
+#     spectra[i] += true_alpha[i] * alpha_profile * 2
+#     spectra[i] += true_theta[i] * theta_profile * 1.5
+#     spectra[i] += true_delta[i] * delta_profile
+#     spectra[i] += np.random.randn(n_freqs) * 0.05
 
-    spectra[i] += true_alpha[i] * alpha_profile * 2
-    spectra[i] += true_theta[i] * theta_profile * 1.5
-    spectra[i] += true_delta[i] * delta_profile
-    spectra[i] += np.random.randn(n_freqs) * 0.05
 
+sc = StandardScaler()
 
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(spectra)
+sc.fit(spectra)
+sc.scale_ = np.std(spectra, axis=0, ddof=1)
+X_scaled = sc.transform(spectra)
 
 R = np.corrcoef(X_scaled.T)
 eigenvals, eigenvecs = eigh(R)
